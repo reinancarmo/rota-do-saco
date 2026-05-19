@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rota do Saco · Comprovantes</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --terra: #C84B11;
+    --laranja: #E5820A;
+    --areia: #F5E6C8;
+    --escuro: #1A1208;
+    --meio: #4A3520;
+    --claro: #FDF8F0;
+    --verde: #7bc67e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--escuro);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 16px 60px;
+    background-image:
+      radial-gradient(ellipse at top, #2e1a08 0%, #1A1208 65%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c84b11' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .logo-tag {
+    display: inline-block;
+    background: var(--terra);
+    color: #fff;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .site-header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--areia);
+    font-size: clamp(2.8rem, 8vw, 4.5rem);
+    letter-spacing: 6px;
+    line-height: 1;
+    text-shadow: 0 2px 20px rgba(200,75,17,0.3);
+  }
+
+  .site-header h1 span { color: var(--terra); }
+
+  .site-header p {
+    color: rgba(245,230,200,0.4);
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    width: 100%;
+    max-width: 1020px;
+  }
+
+  @media (max-width: 720px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(245,230,200,0.1);
+    border-radius: 18px;
+    padding: 30px;
+    backdrop-filter: blur(4px);
+  }
+
+  .panel h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    color: var(--areia);
+    letter-spacing: 3px;
+    font-size: 1.25rem;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(200,75,17,0.35);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  input, select {
+    width: 100%;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(245,230,200,0.13);
+    border-radius: 9px;
+    padding: 11px 14px;
+    color: var(--areia);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--terra);
+    background: rgba(255,255,255,0.08);
+  }
+
+  input::placeholder { color: rgba(245,230,200,0.25); }
+  select option { background: #2a1a08; color: var(--areia); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn-gerar {
+    width: 100%;
+    margin-top: 10px;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--terra), var(--laranja));
+    border: none;
+    border-radius: 11px;
+    color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 4px 20px rgba(200,75,17,0.35);
+  }
+
+  .btn-gerar:hover { opacity: 0.9; }
+  .btn-gerar:active { transform: scale(0.98); }
+
+  /* ── COMPROVANTE ── */
+  .comprovante-wrap { display: flex; flex-direction: column; gap: 14px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: rgba(245,230,200,0.15);
+  }
+
+  .empty-state svg { margin-bottom: 14px; }
+  .empty-state p { font-size: 0.82rem; letter-spacing: 1px; line-height: 1.7; }
+
+  /* ── O COMPROVANTE EM SI ── */
+  #comprovante {
+    background: var(--claro);
+    border-radius: 14px;
+    padding: 0;
+    color: var(--escuro);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .comp-topo {
+    height: 6px;
+    background: linear-gradient(90deg, var(--terra) 0%, var(--laranja) 50%, var(--terra) 100%);
+  }
+
+  .comp-inner { padding: 24px 22px 20px; }
+
+  .comp-header {
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 2px dashed rgba(0,0,0,0.1);
+  }
+
+  .comp-logo-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .comp-logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--terra);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .comp-empresa {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 4px;
+    color: var(--terra);
+    line-height: 1;
+  }
+
+  .comp-titulo {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #999;
+    margin-top: 2px;
+  }
+
+  .comp-codigo {
+    font-size: 0.62rem;
+    color: #bbb;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .comp-item {
+    background: rgba(0,0,0,0.04);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+
+  .comp-item.full { grid-column: 1 / -1; }
+
+  .comp-item.contato-box {
+    background: rgba(200,75,17,0.07);
+    border: 1px solid rgba(200,75,17,0.2);
+  }
+
+  .comp-item-label {
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--terra);
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .comp-item-valor {
+    font-size: 0.9rem;
+    color: var(--escuro);
+    font-weight: 500;
+  }
+
+  .comp-item-valor.contato-val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--meio);
+  }
+
+  .comp-fin {
+    background: var(--escuro);
+    border-radius: 10px;
+    padding: 14px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .fin-label {
+    font-size: 0.56rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(245,230,200,0.45);
+    margin-bottom: 4px;
+  }
+
+  .fin-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: 1px;
+  }
+
+  .fin-total    { color: var(--areia); }
+  .fin-pago     { color: #7bc67e; }
+  .fin-restante { color: var(--laranja); }
+
+  .comp-rodape {
+    text-align: center;
+    font-size: 0.63rem;
+    color: #bbb;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(0,0,0,0.1);
+    line-height: 1.7;
+  }
+
+  .badge-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-pago     { background: #d4edda; color: #155724; }
+  .badge-pendente { background: #fff3cd; color: #856404; }
+
+  /* ── BOTÕES DE EXPORTAÇÃO ── */
+  .export-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-export {
+    padding: 13px 8px;
+    border-radius: 11px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .btn-export.pdf {
+    background: linear-gradient(135deg, #b83a0a, var(--terra));
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(200,75,17,0.35);
+  }
+
+  .btn-export.pdf:hover { opacity: 0.88; }
+
+  .btn-export.jpg {
+    background: linear-gradient(135deg, #1e6b22, #2d9e33);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(45,158,51,0.3);
+  }
+
+  .btn-export.jpg:hover { opacity: 0.88; }
+
+  .btn-export:active { transform: scale(0.97); }
+  .btn-export:disabled { opacity: 0.5; cursor: wait; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1e3a1e;
+    color: #7bc67e;
+    border: 1px solid #2d9e33;
+    padding: 11px 22px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: transform 0.35s cubic-bezier(.22,1,.36,1);
+    z-index: 9999;
+    white-space: nowrap;
+  }
+
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    margin-top: 48px;
+    color: rgba(245,230,200,0.2);
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="logo-tag">🏍️ Passeios de Quadriciclo</div>
+  <h1>ROTA DO <span>SACO</span></h1>
+  <p>Gerador de Comprovantes de Agendamento</p>
+</div>
+
+<div class="container">
+
+  <!-- ── FORMULÁRIO ── -->
+  <div class="panel">
+    <h2>📋 Dados do Agendamento</h2>
+
+    <div class="field">
+      <label>Nome do Cliente</label>
+      <input type="text" id="cliente" placeholder="Nome completo do cliente">
+    </div>
+
+    <div class="field">
+      <label>Celular / WhatsApp do Cliente</label>
+      <input type="tel" id="celular" placeholder="(00) 00000-0000" maxlength="16">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Data do Passeio</label>
+        <input type="date" id="data">
+      </div>
+      <div class="field">
+        <label>Horário</label>
+        <input type="time" id="horario">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Quantidade de Quadriciclos</label>
+      <select id="quadriciclos">
+        <option value="">Selecione...</option>
+        <option value="1">1 quadriciclo</option>
+        <option value="2">2 quadriciclos</option>
+        <option value="3">3 quadriciclos</option>
+        <option value="4">4 quadriciclos</option>
+        <option value="5">5 quadriciclos</option>
+        <option value="6">6 quadriciclos</option>
+        <option value="7">7 quadriciclos</option>
+        <option value="8">8 quadriciclos</option>
+        <option value="9">9 quadriciclos</option>
+        <option value="10">10 quadriciclos</option>
+      </select>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Valor Total (R$)</label>
+        <input type="number" id="valor_total" placeholder="0,00" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Valor Já Recebido (R$)</label>
+        <input type="number" id="valor_pago" placeholder="0,00" min="0" step="0.01">
+      </div>
+    </div>
+
+    <button class="btn-gerar" onclick="gerar()">⚡ GERAR COMPROVANTE</button>
+  </div>
+
+  <!-- ── COMPROVANTE ── -->
+  <div class="panel comprovante-wrap">
+    <h2>🎫 Comprovante</h2>
+
+    <div id="empty" class="empty-state">
+      <svg width="52" height="52" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <p>Preencha os dados ao lado<br>e clique em <strong style="color:rgba(245,230,200,0.35)">Gerar Comprovante</strong></p>
+    </div>
+
+    <div id="comprovante" style="display:none">
+      <div class="comp-topo"></div>
+      <div class="comp-inner">
+
+        <div class="comp-header">
+          <div class="comp-logo-area">
+            <div class="comp-logo-icon">🏍️</div>
+            <div class="comp-empresa">ROTA DO SACO</div>
+          </div>
+          <div class="comp-titulo">Comprovante de Agendamento</div>
+          <div class="comp-codigo" id="c-codigo">—</div>
+        </div>
+
+        <div class="comp-grid">
+          <div class="comp-item full">
+            <div class="comp-item-label">Cliente</div>
+            <div class="comp-item-valor" id="c-cliente">—</div>
+          </div>
+
+          <div class="comp-item full contato-box">
+            <div class="comp-item-label">📱 Contato do Cliente</div>
+            <div class="comp-item-valor contato-val" id="c-celular">—</div>
+          </div>
+
+          <div class="comp-item">
+            <div class="comp-item-label">📅 Data</div>
+            <div class="comp-item-valor" id="c-data">—</div>
+          </div>
+          <div class="comp-item">
+            <div class="comp-item-label">🕐 Horário</div>
+            <div class="comp-item-valor" id="c-horario">—</div>
+          </div>
+
+          <div class="comp-item full">
+            <div class="comp-item-label">🏍️ Quadriciclos</div>
+            <div class="comp-item-valor" id="c-quad">—</div>
+          </div>
+        </div>
+
+        <div class="comp-fin">
+          <div>
+            <div class="fin-label">Total</div>
+            <div class="fin-val fin-total" id="c-total">—</div>
+          </div>
+          <div>
+            <div class="fin-label">Pago</div>
+            <div class="fin-val fin-pago" id="c-pago">—</div>
+          </div>
+          <div>
+            <div class="fin-label">Restante</div>
+            <div class="fin-val fin-restante" id="c-restante">—</div>
+          </div>
+        </div>
+
+        <div class="comp-rodape">
+          <span id="c-badge"></span><br>
+          <span id="c-rodape-data">—</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="export-btns" id="export-btns" style="display:none">
+      <button class="btn-export pdf" id="btn-pdf" onclick="exportarPDF()">
+        📄 Salvar PDF
+      </button>
+      <button class="btn-export jpg" id="btn-jpg" onclick="exportarJPEG()">
+        🖼️ Salvar JPEG
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="site-footer">Rota do Saco · Sistema de Agendamentos</div>
+
+<div id="toast">✔ Arquivo gerado com sucesso!</div>
+
+<script>
+  // ── Máscara celular ──
+  document.getElementById('celular').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g,'').slice(0,11);
+    if (v.length > 6) v = '('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+    else if (v.length > 2) v = '('+v.slice(0,2)+') '+v.slice(2);
+    else if (v.length > 0) v = '('+v;
+    e.target.value = v;
+  });
+
+  function fmt(v) {
+    return 'R$ ' + parseFloat(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+
+  function fmtData(d) {
+    if (!d) return '—';
+    const [y,m,dia] = d.split('-');
+    return `${dia}/${m}/${y}`;
+  }
+
+  function gerarCodigo() {
+    return '#' + Math.random().toString(36).substr(2,6).toUpperCase();
+  }
+
+  let nomeArquivo = 'comprovante';
+
+  function gerar() {
+    const cliente  = document.getElementById('cliente').value.trim();
+    const celular  = document.getElementById('celular').value.trim();
+    const data     = document.getElementById('data').value;
+    const horario  = document.getElementById('horario').value;
+    const quad     = document.getElementById('quadriciclos').value;
+    const total    = parseFloat(document.getElementById('valor_total').value||0);
+    const pago     = parseFloat(document.getElementById('valor_pago').value||0);
+    const restante = total - pago;
+
+    if (!cliente) { alert('Preencha o nome do cliente.'); return; }
+    if (!data)    { alert('Selecione a data do passeio.'); return; }
+
+    nomeArquivo = `rota-do-saco-${cliente.replace(/\s+/g,'-').toLowerCase()}`;
+
+    document.getElementById('c-codigo').textContent =
+      'Cód. ' + gerarCodigo() + ' · ' +
+      new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+    document.getElementById('c-cliente').textContent  = cliente;
+    document.getElementById('c-celular').textContent  = celular || '—';
+    document.getElementById('c-data').textContent     = fmtData(data);
+    document.getElementById('c-horario').textContent  = horario ? horario.replace(':','h') : '—';
+    document.getElementById('c-quad').textContent     = quad ? quad + (quad==1?' unidade':' unidades') : '—';
+    document.getElementById('c-total').textContent    = fmt(total);
+    document.getElementById('c-pago').textContent     = fmt(pago);
+    document.getElementById('c-restante').textContent = fmt(Math.max(0,restante));
+
+    document.getElementById('c-badge').innerHTML = restante <= 0
+      ? '<span class="badge-status badge-pago">✔ Pagamento Integral</span>'
+      : '<span class="badge-status badge-pendente">⚠ Saldo Pendente</span>';
+
+    document.getElementById('c-rodape-data').textContent =
+      'Emitido em ' + new Date().toLocaleString('pt-BR');
+
+    document.getElementById('empty').style.display       = 'none';
+    document.getElementById('comprovante').style.display = 'block';
+    document.getElementById('export-btns').style.display = 'grid';
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── Captura canvas ──
+  async function capturar() {
+    return await html2canvas(document.getElementById('comprovante'), {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: '#FDF8F0',
+      logging: false
+    });
+  }
+
+  // ── Detecta iOS/Safari ──
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  }
+
+  function isSafari() {
+    return /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  }
+
+  // ── Exportar JPEG ──
+  async function exportarJPEG() {
+    const btn = document.getElementById('btn-jpg');
+    btn.disabled = true;
+    btn.textContent = '⏳ Gerando...';
+
+    try {
+      const canvas   = await capturar();
+      const dataUrl  = canvas.toDataURL('image/jpeg', 0.95);
+
+      if (isIOS() || isSafari()) {
+        // iOS: abre imagem em nova aba → usuário salva na galeria
+        const win = window.open();
+        win.document.write(`
+          <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+          <style>body{margin:0;background:#111;display:flex;flex-direction:column;align-items:center;padding:20px;font-family:sans-serif}
+          img{max-width:100%;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+          p{color:#fff;margin-top:16px;font-size:14px;text-align:center;opacity:.7}</style></head>
+          <body>
+            <img src="${dataUrl}">
+            <p>Toque e segure a imagem → "Salvar na Galeria de Fotos"</p>
+          </body></html>`);
+      } else {
+        const a = document.createElement('a');
+        a.href     = dataUrl;
+        a.download = nomeArquivo + '.jpg';
+        a.click();
+        showToast('✔ JPEG salvo na galeria / Downloads');
+      }
+    } catch(e) {
+      alert('Erro ao gerar imagem. Tente novamente.');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = '🖼️ Salvar JPEG';
+    }
+  }
+
+  // ── Exportar PDF ──
+  async function exportarPDF() {
+    const btn = document.getElementById('btn-pdf');
+    btn.disabled = true;
+    btn.textContent = '⏳ Gerando...';
+
+    try {
+      const canvas  = await capturar();
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const { jsPDF } = window.jspdf;
+
+      const mmPerPx = 25.4 / (96 * 3);
+      const w = canvas.width  * mmPerPx;
+      const h = canvas.height * mmPerPx;
+
+      const pdf = new jsPDF({
+        orientation: h > w ? 'p' : 'l',
+        unit: 'mm',
+        format: [w, h]
+      });
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, w, h);
+
+      if (isIOS() || isSafari()) {
+        // iOS: abre PDF em nova aba
+        const blob     = pdf.output('blob');
+        const blobUrl  = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+        showToast('✔ PDF aberto — toque em Compartilhar para salvar');
+      } else {
+        pdf.save(nomeArquivo + '.pdf');
+        showToast('✔ PDF salvo com sucesso!');
+      }
+    } catch(e) {
+      alert('Erro ao gerar PDF. Tente novamente.');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = '📄 Salvar PDF';
+    }
+  }
+</script>
+</body>
+</html>
